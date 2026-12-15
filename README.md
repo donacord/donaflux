@@ -1,4 +1,4 @@
-# donaflux
+# Donaflux
 Donacord Fluxer compatibility extension.  
 This extension allows donacord to selectively connect to either discord or fluxer instances.  
 All you have to do is set custom host in profile manager to one of fluxer instances (eg. `fluxer.com`).  
