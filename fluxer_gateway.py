@@ -703,8 +703,8 @@ class Gateway():
             self.dms.append(new_dm)
 
 
-    def update_thread_member(self, data):
-        """Update this member in all thread member lists for this server"""
+    def update_guild_member(self, data):
+        """Update this member presence in all thread member lists for this server"""
         guild_id = data["guild_id"]
         for guild in self.activities:
             if guild[0] == guild_id and guild[1]:
@@ -713,40 +713,22 @@ class Gateway():
             return
         ready_member = None
         user_id = data["user"]["id"]
-        status_changed = None
-
         for channel_id, channel in guild[1].items():
             if not isinstance(channel_id, str):   # taking only threads
                 continue
-            for num, member_ch in enumerate(channel[1]):
+            for member_ch in channel[1]:
                 if member_ch.get("id") == user_id:
                     break
             else:
                 continue
             if not ready_member:
+                custom_status = data.get("custom_status")
                 ready_member = {
                     "status": data["status"],
-                    "custom_status": data.get("custom_status").get("text") if data.get("custom_status") else None,
+                    "custom_status": custom_status.get("text") if custom_status else None,
                     "activities": [],
                 }
-
-            if status_changed is None:
-                status_changed = (channel[1][num].get("status") == "offline") != (data["status"] == "offline")
-            channel[1][num].update(ready_member)
-            if status_changed:
-                members = [u for u in channel[1] if "group" not in u]
-                online = [u for u in members if u.get("status") in ("online", "idle", "dnd")]
-                offline = [u for u in members if u.get("status") not in ("online", "idle", "dnd")]
-                grouped = []
-                if online:
-                    online.sort(key=lambda x: x.get("global_name") or x["username"])
-                    grouped.append({"group": "online", "count": len(online)})
-                    grouped.extend(online)
-                if offline:
-                    offline.sort(key=lambda x: x.get("global_name") or x["username"])
-                    grouped.append({"group": "offline", "count": len(offline)})
-                    grouped.extend(offline)
-                channel[1][:] = grouped
+            member_ch.update(ready_member)
 
 
     def set_my_user_data(self, data):
@@ -822,7 +804,7 @@ class Gateway():
         guild_id = presence.get("guild_id")
         if guild_id:
             if self.want_member_list:
-                self.update_thread_member({
+                self.update_guild_member({
                     "guild_id": guild_id,
                     "user": presence["user"],
                     "status": ready["status"],
