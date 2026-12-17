@@ -1717,18 +1717,21 @@ class Discord():
 
 
     def download_cdn(self, host, port, path, header, keepalive, timeout=CONNECTION_TIMEOUT):
-        """Perform GET on cdn host, returns response and connection (connection is None for keepalive)"""
+        """Perform GET on cdn host, returns response, connection (None for keepalive) and body"""
         if keepalive:
-            return self.request_cdn_keepalive("GET", host, port, path, headers=header, timeout=timeout), None
+            response, data = self.request_cdn_keepalive("GET", host, port, path, headers=header, timeout=timeout)
+            return response, None, data
         connection = None
         try:
             connection = self.get_connection(host, port, timeout=timeout)
             connection.request("GET", path, None, header)
-            return connection.getresponse(), connection
-        except (BrokenPipeError, ConnectionResetError, http.client.RemoteDisconnected, socket.gaierror, TimeoutError):
+            response = connection.getresponse()
+            return response, connection, response.read()
+        except (BrokenPipeError, ConnectionResetError, http.client.RemoteDisconnected, socket.gaierror, TimeoutError) as e:
             if connection:
                 connection.close()
-            return None, None
+            logger.error(f"download_cdn error: {e}")
+            return None, None, None
 
 
     def request_cdn_keepalive(self, method, host, port, path, body=None, headers=None, timeout=CONNECTION_TIMEOUT):
@@ -1747,7 +1750,8 @@ class Discord():
             try:
                 try:
                     self.cdn_connection.request(method, path, body, headers)
-                    return self.cdn_connection.getresponse()
+                    response = self.cdn_connection.getresponse()
+                    return response, response.read()
                 except (BrokenPipeError, ConnectionResetError, http.client.RemoteDisconnected, TimeoutError):
                     # server closed keepalive
                     try:
@@ -1756,7 +1760,8 @@ class Discord():
                         pass
                     self.cdn_connection = self.get_connection(host, port)
                     self.cdn_connection.request(method, path, body, headers)
-                    return self.cdn_connection.getresponse()
+                    response = self.cdn_connection.getresponse()
+                    return response, response.read()
             except Exception as e:   # connection is probably unusable so remove it
                 try:
                     self.cdn_connection.close()
@@ -1764,7 +1769,7 @@ class Discord():
                     pass
                 self.cdn_connection = None
                 logger.error("get_file " + f"Network error: {e}")
-                return None
+                return None, None
 
 
     # BOT STUFF, fluxer has no application commands or interactions yet

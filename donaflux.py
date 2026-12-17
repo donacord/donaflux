@@ -3,7 +3,7 @@ import logging
 from donacord import discord, gateway
 
 EXT_NAME = "donaflux"
-EXT_VERSION = "0.1.0"
+EXT_VERSION = "0.1.1"
 EXT_DONACORD_VERSION = "1.6.1"
 EXT_DESCRIPTION = "An extension that lets Donacord connect to Fluxer servers"
 EXT_SOURCE = "https://github.com/sparklost/donaflux"
