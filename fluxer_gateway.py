@@ -85,6 +85,7 @@ class Gateway():
         self.sequence = None
         self.resume_gateway_url = ""
         self.session_id = ""
+        self.qos_token = None
         self.clear_ready_vars()
         self.want_member_list = False
         self.want_summaries = True
