@@ -51,7 +51,7 @@ def is_muted(settings):
 class Gateway():
     """Methods for fetching and sending data to Fluxer gateway through websocket"""
 
-    def __init__(self, token, api, gateway, client_prop, user_agent, proxy=None, capablities=None):
+    def __init__(self, token, api, gateway, client_prop, user_agent, proxy=None, capablities=None, qos_token=None):
         # api is (hostname, port, tls) and gateway is (hostname, port, tls, path prefix) from fluxer_discord.get_hosts(), gateway can be None
         self.api = api
         self.hostname, self.port, self.tls = api
@@ -85,7 +85,7 @@ class Gateway():
         self.sequence = None
         self.resume_gateway_url = ""
         self.session_id = ""
-        self.qos_token = None
+        self.qos_token = qos_token
         self.clear_ready_vars()
         self.want_member_list = False
         self.want_summaries = True
