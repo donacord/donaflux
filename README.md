@@ -6,11 +6,11 @@ This extension completely replaces core parts of donacord for communicating with
 [Official Donaflux Fluxer server](https://fluxer.gg/FcwnOUZZ) (bridged to [official Discord server](https://discord.gg/judQSxw5K2)).
 
 ## Installing
-See [official extensions documentation](https://github.com/sparklost/donacord/blob/main/docs/extensions.md#installing-extensions) for installing instructions.
+See [official extensions documentation](https://github.com/donacord/donacord/blob/main/docs/extensions.md#installing-extensions) for installing instructions.
 Available options:
 - Git clone into `Extensions` directory located in donacord config directory.
-- Run `donacord -i https://github.com/sparklost/donacord-notify-mention`
-- Or use donacord client-side command `install_extension sparklost/donacord-notify-mention`
+- Run `donacord -i https://github.com/donacord/donaflux`
+- Or use donacord client-side command `install_extension donacord/donaflux`
 
 
 ## Login

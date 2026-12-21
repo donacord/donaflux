@@ -942,7 +942,7 @@ class Gateway():
                 self.sequence = int(response["s"])
                 optext = response["t"]
                 data = response["d"]
-                self.execute_extensions_method_nochain("on_gateway_event", data, cache=True)
+                self.execute_extensions_method_nochain("on_gateway_event", optext, data, cache=True)
 
                 if optext == "READY":
                     guild = None

@@ -6,7 +6,7 @@ EXT_NAME = "donaflux"
 EXT_VERSION = "0.1.2"
 EXT_DONACORD_VERSION = "1.6.1"
 EXT_DESCRIPTION = "An extension that lets Donacord connect to Fluxer servers"
-EXT_SOURCE = "https://github.com/sparklost/donaflux"
+EXT_SOURCE = "https://github.com/donacord/donaflux"
 logger = logging.getLogger(__name__)
 
 FLUXER_HOSTS = ["fluxer.com"]
