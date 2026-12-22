@@ -1593,7 +1593,7 @@ class Discord():
                 size = min(max(size, 16), 4096)
             if size:
                 url += f"?size={size}"
-        response, connection = self.download_cdn(host, port, url, header, keepalive)
+        response, connection, data = self.download_cdn(host, port, url, header, keepalive)
         if not response:
             if retry:
                 time.sleep(RETRY_DELAY)
@@ -1603,7 +1603,7 @@ class Discord():
         if response.status == 200:
             try:
                 with open(destination, "wb") as f:
-                    f.write(response.read())
+                    f.write(data)
             except Exception:
                 if os.path.exists(destination):
                     os.remove(destination)
@@ -1617,7 +1617,7 @@ class Discord():
                 time.sleep(RETRY_DELAY)
                 return self.get_pfp(user_id, None if default else avatar_id, size, img_type, save_path, keepalive, False)
             return destination
-        log_api_error(safe_read(response), response.status, "get_pfp")
+        log_api_error(data, response.status, "get_pfp")
         if not keepalive:
             connection.close()
         return False
@@ -1635,7 +1635,7 @@ class Discord():
         if size:
             url += f"?size={size}"
         header = {"Origin": f"https://{self.host}", "User-Agent": self.user_agent}
-        response, connection = self.download_cdn(self.cdn_host, self.cdn_port, url, header, keepalive)
+        response, connection, data = self.download_cdn(self.cdn_host, self.cdn_port, url, header, keepalive)
         if not response:
             if retry:
                 time.sleep(RETRY_DELAY)
@@ -1645,7 +1645,7 @@ class Discord():
         if response.status == 200:
             try:
                 with open(destination, "wb") as f:
-                    f.write(response.read())
+                    f.write(data)
             except Exception:
                 if os.path.exists(destination):
                     os.remove(destination)
@@ -1659,7 +1659,7 @@ class Discord():
                 time.sleep(RETRY_DELAY)
                 return self.get_emoji(emoji_id, size, img_type, cache, keepalive, False)
             return destination
-        log_api_error(safe_read(response), response.status, "get_emoji")
+        log_api_error(data, response.status, "get_emoji")
         if not keepalive:
             connection.close()
         return False
@@ -1682,7 +1682,7 @@ class Discord():
         if url_object.hostname == self.api_host:
             header["Authorization"] = self.token
         target = url_object.path + (f"?{url_object.query}" if url_object.query else "")
-        response, connection = self.download_cdn(url_object.hostname, url_object.port or 443, target, header, keepalive, timeout=10)
+        response, connection, data = self.download_cdn(url_object.hostname, url_object.port or 443, target, header, keepalive, timeout=10)
         if not response:
             if retry:
                 time.sleep(RETRY_DELAY)
@@ -1695,8 +1695,8 @@ class Discord():
             if os.path.splitext(destination)[-1] == "":
                 destination = destination + "." + extension
             try:
-                with open(destination, mode="wb") as file:
-                    file.write(response.read())
+                with open(destination, "wb") as f:
+                    f.write(data)
             except Exception:   # failsafe
                 if os.path.exists(destination):
                     os.remove(destination)
@@ -1710,7 +1710,7 @@ class Discord():
                 time.sleep(RETRY_DELAY)
                 return self.get_file(url, save_path, file_name, cache, keepalive, False)
             return destination
-        log_api_error(safe_read(response), response.status, "get_file")
+        log_api_error(data, response.status, "get_file")
         if connection:
             connection.close()
         return None
