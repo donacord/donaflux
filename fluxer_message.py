@@ -14,14 +14,16 @@ match_url = re.compile(r"https?:\/\/[\w-]+(?:\.[\w-])+[^\s)\]>]*")
 media_host = DEFAULT_MEDIA_HOST
 FLUXER_CDN_ATTACHMENTS = (f"https://{DEFAULT_MEDIA_HOST}/attachments/",)
 match_fluxer_attachment_url = re.compile(rf"https?:\/\/{re.escape(DEFAULT_MEDIA_HOST)}\/attachments\/\d+\/\d+\/([^\?\s)\]>]+)(?:\?.+)?")
+match_fluxer_fake_emoji = re.compile(rf"\[([^\[\]]*)\]\((https?:\/\/{re.escape(DEFAULT_MEDIA_HOST)}\/emojis\/(\d+)(?:\.(\w+))?(?:\?[^\s)]*)?)\)")
 
 
 def set_media_host(host):
     """Set fluxer media host, used for detecting attachment urls in message content"""
-    global media_host, FLUXER_CDN_ATTACHMENTS, match_fluxer_attachment_url
+    global media_host, FLUXER_CDN_ATTACHMENTS, match_fluxer_attachment_url, match_fluxer_fake_emoji
     media_host = host
     FLUXER_CDN_ATTACHMENTS = (f"https://{host}/attachments/", f"http://{host}/attachments/")
     match_fluxer_attachment_url = re.compile(rf"https?:\/\/{re.escape(host)}\/attachments\/\d+\/\d+\/([^\?\s)\]>]+)(?:\?.+)?")
+    match_fluxer_fake_emoji = re.compile(rf"\[([^\[\]]*)\]\((https?:\/\/{re.escape(host)}\/emojis\/(\d+)(?:\.(\w+))?(?:\?[^\s)]*)?)\)")
 
 
 def generate_timestamp(timestamp, timestamp_format, unix=False):
@@ -73,6 +75,26 @@ def convert_attachments(attachments):
             data["duration"] = round(attachment["duration"])
         converted.append(data)
     return converted
+
+
+def replace_fake_emojis(content, embeds):
+    """Convert fake emoji links into fluxer emojis and remove their embeds"""
+    if not content or "/emojis/" not in content:
+        return content, embeds
+    urls = set()
+
+    def convert(match):
+        label, url, emoji_id, extension = match.groups()
+        urls.add(url)
+        name = re.sub(r"\W", "", label)
+        if len(name) < 2:
+            name = "unknown"
+        animated = "a" if extension == "gif" or "animated=true" in url else ""
+        return f"<{animated}:{name}:{emoji_id}>"
+
+    content = match_fluxer_fake_emoji.sub(convert, content)
+    embeds = [embed for embed in embeds or [] if embed.get("url") not in urls]
+    return content, embeds
 
 
 def prepare_embeds(embeds, message_content):
@@ -242,9 +264,9 @@ def prepare_message(message):
                 ref["content"] = f"[Forwarded]: {ref_forwarded.get("content", "")}"
                 ref["embeds"] = ref_forwarded.get("embeds", [])
                 ref["attachments"] = ref_forwarded.get("attachments", [])
-            reference_embeds, _ = prepare_embeds(ref.get("embeds"), "")
+            ref["content"], ref["embeds"] = replace_fake_emojis(ref.get("content", ""), ref.get("embeds"))
+            reference_embeds, _ = prepare_embeds(ref["embeds"], "")
             reference_embeds.extend(convert_attachments(ref.get("attachments")))   # keep attachments in same place as embeds
-            ref["content"] = ref.get("content", "")
             ref, reference_embeds = content_to_attachment(ref, reference_embeds)
             reference = {
                 "id": ref["id"],
@@ -293,8 +315,8 @@ def prepare_message(message):
     message = prepare_special_message_types(message)
 
     # embeds and attachments
-    message["content"] = message.get("content", "")
-    embeds, message["content"] = prepare_embeds(message.get("embeds"), message["content"])
+    message["content"], message["embeds"] = replace_fake_emojis(message.get("content", ""), message.get("embeds"))
+    embeds, message["content"] = prepare_embeds(message["embeds"], message["content"])
     embeds.extend(convert_attachments(message.get("attachments")))   # keep attachments in same place as embeds (attachments have no "main_url")
     message, embeds = content_to_attachment(message, embeds)
 
