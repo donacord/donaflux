@@ -1214,7 +1214,8 @@ class Discord():
         # missing in fluxer: ignore
         if ignore:
             return False
-        data, status = self.request("PUT", f"/v1/users/@me/relationships/{user_id}", json.dumps({"type": 2}), self.header)
+        url = f"/v1/users/@me/relationships/{user_id}"
+        data, status = self.request("PUT", url, json.dumps({"type": 2}), self.header)
         if not status:
             return None
         if status in (200, 204):
@@ -1770,6 +1771,39 @@ class Discord():
                 self.cdn_connection = None
                 logger.error("get_file " + f"Network error: {e}")
                 return None, None
+
+
+
+    # SENSITIVE
+    def set_channel_permissions(self, channel_id, user_id, allow="0", deny="0", overwrite_type=1):
+        """Set or update user permission overwrite for a channel"""
+        payload = {
+            "id": str(user_id),
+            "type": overwrite_type,
+            "allow": str(allow),
+            "deny": str(deny),
+        }
+        url = f"/v1/channels/{channel_id}/permissions/{user_id}"
+        data, status = self.request("PUT", url, json.dumps(payload), self.header)
+        if not status:
+            return None
+        if status == 204:
+            return True
+        log_api_error(data, status, "set_channel_permissions")
+        return False
+
+
+    def clear_channel_permissions(self, channel_id, user_id):
+        """Remove user permission overwrites for a channel"""
+        url = f"/v1/channels/{channel_id}/permissions/{user_id}"
+        data, status = self.request("DELETE", url, None, self.header)
+        if not status:
+            return None
+        if status == 204:
+            return True
+        log_api_error(data, status, "clear_channel_permissions")
+        return False
+
 
 
     # BOT STUFF, fluxer has no application commands or interactions yet

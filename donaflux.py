@@ -3,8 +3,8 @@ import logging
 from donacord import discord, gateway
 
 EXT_NAME = "donaflux"
-EXT_VERSION = "0.1.4"
-EXT_DONACORD_VERSION = "1.6.1"
+EXT_VERSION = "0.1.5"
+EXT_DONACORD_VERSION = "1.6.2"
 EXT_DESCRIPTION = "An extension that lets Donacord connect to Fluxer servers"
 EXT_SOURCE = "https://github.com/donacord/donaflux"
 logger = logging.getLogger(__name__)

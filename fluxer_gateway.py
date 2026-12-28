@@ -124,6 +124,8 @@ class Gateway():
         self.last_cleaned_bucket_evph = 0
         self.last_cleaned_bucket_msgph = 0
         self.gateway_ping_time = 0
+        self.connect_time = time.time()
+        self.reconnects = 0
         self.start_time = time.monotonic()
         threading.Thread(target=self.thread_guard, daemon=True, args=()).start()
 
@@ -293,6 +295,7 @@ class Gateway():
         if error:
             sys.exit(f"Failed to connect to gateway. Error: {error}. Exiting...")
         self.state = 1
+        self.connect_time = time.time()
         self.heartbeat_interval = int(json.loads(self.ws.recv())["d"]["heartbeat_interval"])
         self.receiver_thread = threading.Thread(target=self.receiver, daemon=True)
         self.receiver_thread.start()
@@ -1701,6 +1704,8 @@ class Gateway():
                 self.heartbeat_thread = threading.Thread(target=self.send_heartbeat, daemon=True)
                 self.heartbeat_thread.start()
             self.state = 1
+            self.reconnects += 1
+            self.connect_time = time.time()
             logger.debug("Connection established")
         except (socket.gaierror, TimeoutError, ConnectionResetError):
             if not self.wait:   # if not running from wait_online
@@ -2119,6 +2124,8 @@ class Gateway():
             self.gateway_ping_time,
             len(self.messages_buffer),
             members_count,
+            int(time.time() - self.connect_time),
+            self.reconnects,
         )
 
 
